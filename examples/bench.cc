@@ -6,8 +6,8 @@
 #include <atomic>
 #include <chrono>
 #include <csignal>
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/Collect.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/Collect.h>
 #include <folly/init/Init.h>
 #include <iostream>
 #include <thread>
@@ -199,7 +199,7 @@ static int runClient(net::Address addr) {
 
   std::vector<folly::SemiFuture<folly::Unit>> futures;
   for (auto &w : workers) {
-    futures.push_back(loop(w).scheduleOn(&client.tpg().bgThreadPool().randomPick()).start().deferValue([](auto &&) {
+    futures.push_back(co_withExecutor(&client.tpg().bgThreadPool().randomPick(), loop(w)).start().deferValue([](auto &&) {
       return folly::unit;
     }));
   }
@@ -247,7 +247,7 @@ static int runClient(net::Address addr) {
 }
 
 int main(int argc, char *argv[]) {
-  folly::init(&argc, &argv);
+  folly::unsafe_unscoped_init(&argc, &argv);
   if ((FLAGS_mode != "server" && FLAGS_mode != "client") || (FLAGS_proto != "tcp" && FLAGS_proto != "rdma" && FLAGS_proto != "local")) {
     std::cerr << "usage: --mode=server|client --proto=tcp|rdma|local [--addr=ip:port --concurrency=N --duration=S --total=N "
                  "--payload=B]\n";

@@ -3,6 +3,9 @@
 源码:`third_party/folly/folly/experimental/coro`(folly commit `1b7cd103`,2023-06,命名空间 `folly::coro`)。
 较新的 folly 已把它移到 `folly/coro`,类结构基本不变。base-rpc 用到的部分见第 8 节。
 
+> 注:base-rpc 现已升级到 folly v2026.12.07.00(`third_party/folly/folly/coro`)。本文仍按旧版描述;最大的 API 差别是
+> `task.scheduleOn(ex)` 被移除,改为 `co_withExecutor(ex, std::move(task))`,返回值同样是 `TaskWithExecutor`。
+
 ## 1. 分层总览
 
 ```mermaid

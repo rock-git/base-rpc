@@ -13,7 +13,7 @@
 #include <folly/Likely.h>
 #include <folly/Range.h>
 #include <folly/Utility.h>
-#include <folly/experimental/coro/Mutex.h>
+#include <folly/coro/Mutex.h>
 #include <folly/fibers/Semaphore.h>
 #include <folly/futures/detail/Types.h>
 #include <folly/io/IOBufQueue.h>

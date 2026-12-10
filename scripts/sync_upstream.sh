@@ -7,7 +7,7 @@ NEW=$(git -C "$SRC" rev-parse "${2:-HEAD}")
 cd "$(dirname "$0")/.."
 OLD=$(cat UPSTREAM_COMMIT)
 [ "$OLD" = "$NEW" ] && { echo "already at $NEW"; exit 0; }
-PATHS=$(cat scripts/paths.txt; echo tests/common/net tests/common/serde tests/main tests/GtestHelpers.h patches/folly.patch)
+PATHS=$(cat scripts/paths.txt; echo tests/common/net tests/common/serde tests/main tests/GtestHelpers.h)
 # Files we changed on purpose (see README "Differences from 3FS") may conflict: resolve by hand, then rerun gen_paths.
 git -C "$SRC" diff "$OLD" "$NEW" -- $PATHS | git apply -3 --index
 echo "$NEW" > UPSTREAM_COMMIT

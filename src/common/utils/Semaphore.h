@@ -1,6 +1,6 @@
 #pragma once
 
-#include <folly/experimental/symbolizer/Symbolizer.h>
+#include <folly/debugging/symbolizer/Symbolizer.h>
 #include <folly/fibers/Semaphore.h>
 #include <folly/logging/xlog.h>
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <folly/experimental/TestUtil.h>
-#include <folly/experimental/coro/GtestHelpers.h>
+#include <folly/testing/TestUtil.h>
+#include <folly/coro/GtestHelpers.h>
 #include <gtest/gtest.h>
 
 #define ASSERT_OK(code_to_run)                          \

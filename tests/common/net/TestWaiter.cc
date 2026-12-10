@@ -1,6 +1,6 @@
 #include <chrono>
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/GtestHelpers.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/GtestHelpers.h>
 #include <gtest/gtest.h>
 #include <thread>
 

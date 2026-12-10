@@ -3,7 +3,7 @@
 #include <folly/MPMCQueue.h>
 #include <folly/ProducerConsumerQueue.h>
 #include <folly/Utility.h>
-#include <folly/experimental/coro/Task.h>
+#include <folly/coro/Task.h>
 #include <folly/fibers/Semaphore.h>
 
 namespace hf3fs {

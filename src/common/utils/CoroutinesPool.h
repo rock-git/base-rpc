@@ -2,8 +2,8 @@
 
 #include <folly/Random.h>
 #include <folly/executors/CPUThreadPoolExecutor.h>
-#include <folly/experimental/coro/Collect.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/Collect.h>
+#include <folly/coro/Sleep.h>
 
 #include "common/utils/BoundedQueue.h"
 #include "common/utils/CPUExecutorGroup.h"
@@ -55,7 +55,7 @@ class CoroutinesPool : public CoroutinesPoolBase {
     }
     auto coroutinesNum = config_.coroutines_num();
     for (auto i = 0u; i < coroutinesNum; ++i) {
-      futures_.push_back(run(handler, i).scheduleOn(*executor_).start());
+      futures_.push_back(co_withExecutor(*executor_, run(handler, i)).start());
     }
     return Void{};
   }
@@ -63,7 +63,7 @@ class CoroutinesPool : public CoroutinesPoolBase {
   Result<Void> start(Handler handler, CPUExecutorGroup &executor) {
     auto coroutinesNum = config_.coroutines_num();
     for (auto i = 0u; i < coroutinesNum; ++i) {
-      futures_.push_back(run(handler, i).scheduleOn(&executor.pickNext()).start());
+      futures_.push_back(co_withExecutor(&executor.pickNext(), run(handler, i)).start());
     }
     return Void{};
   }

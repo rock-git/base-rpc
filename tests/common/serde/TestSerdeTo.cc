@@ -1,5 +1,3 @@
-#include <folly/container/OrderedMap.h>
-
 #include "common/net/ib/RDMABuf.h"
 #include "common/serde/Serde.h"
 #include "common/utils/Address.h"
@@ -54,56 +52,6 @@ TEST(TestSerde, ToJson) {
   ASSERT_OK(serde::deserialize(des, out));
   ASSERT_EQ(des, demo);
   ASSERT_EQ(des.path, demo.path);
-}
-
-TEST(TestOrderedMap, Normal) {
-  folly::OrderedMap<int, int> map;
-  constexpr auto N = 1000;
-  for (auto i = 0; i < N; ++i) {
-    map[i] = i;
-  }
-
-  auto idx = 0;
-  for (auto [k, v] : map) {
-    ASSERT_EQ(k, idx);
-    ASSERT_EQ(v, idx);
-    ++idx;
-  }
-  ASSERT_EQ(idx, N);
-
-  for (auto i = 0; i < N; i += 2) {
-    map.erase(i);
-  }
-
-  idx = 1;
-  for (auto [k, v] : map) {
-    ASSERT_EQ(k, idx);
-    ASSERT_EQ(v, idx);
-    idx += 2;
-  }
-  ASSERT_EQ(idx, N + 1);
-
-  for (auto i = 0; i < N; i += 2) {
-    map[i] = i;
-  }
-  ASSERT_EQ(map.size(), N);
-
-  idx = 1;
-  for (auto [k, v] : map) {
-    ASSERT_EQ(k, idx);
-    ASSERT_EQ(v, idx);
-    idx += 2;
-    if (idx == N + 1) {
-      idx = 0;
-    }
-  }
-  ASSERT_EQ(idx, N);
-
-  auto item = std::move(map);
-  ASSERT_EQ(item.size(), N);
-  ASSERT_EQ(map.size(), 0);
-  item.clear();
-  ASSERT_TRUE(item.empty());
 }
 
 TEST(TestSerde, RDMARemoteBuf) {

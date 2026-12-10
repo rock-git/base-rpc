@@ -1,6 +1,6 @@
 #pragma once
 
-#include <folly/experimental/coro/BlockingWait.h>
+#include <folly/coro/BlockingWait.h>
 #include <memory>
 
 #include "common/net/Client.h"

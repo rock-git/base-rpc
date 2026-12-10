@@ -1,7 +1,7 @@
 #include "ThreadPoolGroup.h"
 
-#include <folly/experimental/coro/Sleep.h>
-#include <folly/experimental/coro/ViaIfAsync.h>
+#include <folly/coro/Sleep.h>
+#include <folly/coro/ViaIfAsync.h>
 #include <folly/logging/xlog.h>
 
 #include "common/monitor/Recorder.h"

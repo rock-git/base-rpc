@@ -38,7 +38,7 @@ find_package(Boost REQUIRED COMPONENTS filesystem system program_options)
 find_path(IBVERBS_INCLUDE_DIR infiniband/verbs.h REQUIRED)
 find_library(IBVERBS_LIBRARY ibverbs REQUIRED)
 
-# Third party libs. Skip the ones the parent project already provides (it must provide the patched folly).
+# Third party libs. Skip the ones the parent project already provides (its folly must be recent enough: no folly/experimental, co_withExecutor).
 store_compile_flags()
 if(NOT TARGET fmt::fmt AND NOT TARGET fmt)
   add_subdirectory(third_party/fmt EXCLUDE_FROM_ALL)
@@ -59,19 +59,12 @@ if(BASE_RPC_BUILD_TESTS AND NOT TARGET gtest)
   restore_compile_flags()
 endif()
 if(NOT TARGET folly)
-  # folly needs 3FS's local patches; apply once (idempotent).
-  execute_process(COMMAND git -C ${PROJECT_SOURCE_DIR}/third_party/folly apply --reverse --check
-                          ${PROJECT_SOURCE_DIR}/patches/folly.patch RESULT_VARIABLE FOLLY_PATCHED
-                  OUTPUT_QUIET ERROR_QUIET)
-  if(FOLLY_PATCHED)
-    execute_process(COMMAND git -C ${PROJECT_SOURCE_DIR}/third_party/folly apply ${PROJECT_SOURCE_DIR}/patches/folly.patch
-                    RESULT_VARIABLE FOLLY_PATCH_FAILED)
-    if(FOLLY_PATCH_FAILED)
-      message(FATAL_ERROR "failed to apply patches/folly.patch to third_party/folly")
-    endif()
-  endif()
   set(FOLLY_NO_EXCEPTION_TRACER ON)
-  add_subdirectory(third_party/folly EXCLUDE_FROM_ALL)
+  if(CMAKE_VERSION VERSION_LESS 3.25)
+    add_subdirectory(third_party/folly EXCLUDE_FROM_ALL)
+  else()
+    add_subdirectory(third_party/folly EXCLUDE_FROM_ALL SYSTEM)  # folly headers warn under our -Wall (was in folly.patch)
+  endif()
   restore_compile_flags()
 endif()
 if(NOT TARGET scn::scn)
@@ -92,8 +85,10 @@ endif()
 file(GLOB_RECURSE BASE_RPC_SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cc)
 add_library(base-rpc STATIC ${BASE_RPC_SOURCES})
 target_include_directories(base-rpc PUBLIC ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/compat ${IBVERBS_INCLUDE_DIR})  # root: ZSTD.h includes "third_party/zstd/lib/zstd.h"
-target_link_libraries(base-rpc PUBLIC folly scn::scn toml11 libzstd_static ${IBVERBS_LIBRARY} Threads::Threads)
+target_link_libraries(base-rpc PUBLIC folly Boost::filesystem Boost::system Boost::program_options scn::scn toml11 libzstd_static ${IBVERBS_LIBRARY} Threads::Threads)
 target_compile_options(base-rpc PRIVATE -Wall -Wextra)
+# Pull in src/common/utils/LogFormatter.cc, whose strong folly::initializeLoggerDB overrides folly's weak default.
+target_link_options(base-rpc INTERFACE -Wl,-u,_ZN5folly18initializeLoggerDBERNS_8LoggerDBE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   # Serde.cc keeps 3FS's `template <> template <>` form for clang, which clang >= 19 reports as an error by default.
   target_compile_options(base-rpc PRIVATE -Wno-extraneous-template-head)

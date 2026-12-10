@@ -10,7 +10,7 @@
 #include <folly/Random.h>
 #include <folly/ScopeGuard.h>
 #include <folly/String.h>
-#include <folly/experimental/coro/GtestHelpers.h>
+#include <folly/coro/GtestHelpers.h>
 #include <folly/futures/detail/Types.h>
 #include <folly/logging/xlog.h>
 #include <gflags/gflags.h>

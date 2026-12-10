@@ -5,11 +5,11 @@
 #include <folly/ScopeGuard.h>
 #include <folly/executors/CPUThreadPoolExecutor.h>
 #include <folly/executors/IOThreadPoolExecutor.h>
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/Collect.h>
-#include <folly/experimental/coro/GtestHelpers.h>
-#include <folly/experimental/coro/Invoke.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/Collect.h>
+#include <folly/coro/GtestHelpers.h>
+#include <folly/coro/Invoke.h>
+#include <folly/coro/Sleep.h>
 #include <folly/futures/Future.h>
 #include <folly/logging/LogConfig.h>
 #include <folly/logging/LogConfigParser.h>
@@ -267,7 +267,7 @@ CoTask<void> startMultiClient(folly::Executor::KeepAlive<> exec,
   std::vector<folly::SemiFuture<Void>> tasks;
   for (size_t i = 0; i < nClients; i++) {
     tasks.push_back(
-        runClient(client, ctx, bufSize, bufCnt, injectFault, allowError, dur, opts).scheduleOn(exec).start());
+        co_withExecutor(exec, runClient(client, ctx, bufSize, bufCnt, injectFault, allowError, dur, opts)).start());
   }
   co_await folly::coro::collectAllRange(std::move(tasks));
 }

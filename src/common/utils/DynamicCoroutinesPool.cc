@@ -1,7 +1,7 @@
 #include "common/utils/DynamicCoroutinesPool.h"
 
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/Invoke.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/Invoke.h>
 
 #include "common/monitor/Recorder.h"
 
@@ -38,7 +38,7 @@ Result<Void> DynamicCoroutinesPool::stopAndJoin() {
 Result<Void> DynamicCoroutinesPool::setCoroutinesNum(uint32_t num) {
   auto lock = std::unique_lock(mutex_);
   if (executor_.numThreads() != config_.threads_num()) {
-    executor_.setNumThreads(config_.threads_num(), true);
+    executor_.setNumThreads(config_.threads_num());
   }
 
   if (num == coroutinesNum_) {
@@ -51,7 +51,7 @@ Result<Void> DynamicCoroutinesPool::setCoroutinesNum(uint32_t num) {
     // increase coroutines num.
     auto inc = num - coroutinesNum_;
     for (; coroutinesNum_ < num; ++coroutinesNum_) {
-      run().scheduleOn(&executor_).start();
+      co_withExecutor(&executor_, run()).start();
     }
     auto guard = currentRunning_.lock();
     coroutinesNumRecorder_->set(*guard += inc);

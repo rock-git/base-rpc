@@ -2,7 +2,7 @@
 
 #include <atomic>
 #include <folly/executors/CPUThreadPoolExecutor.h>
-#include <folly/experimental/coro/ViaIfAsync.h>
+#include <folly/coro/ViaIfAsync.h>
 #include <limits>
 #include <map>
 #include <string>
@@ -242,7 +242,7 @@ class Processor {
     if (coroutinesPoolGetter_) {
       coroutinesPoolGetter_(packet).enqueue(processSerdeRequest(std::move(buff), packet, std::move(tr)));
     } else {
-      processSerdeRequest(std::move(buff), packet, std::move(tr)).scheduleOn(&executor_.pickNext()).start();
+      co_withExecutor(&executor_.pickNext(), processSerdeRequest(std::move(buff), packet, std::move(tr))).start();
     }
   }
 

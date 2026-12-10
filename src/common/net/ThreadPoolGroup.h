@@ -3,8 +3,8 @@
 #include <folly/executors/CPUThreadPoolExecutor.h>
 #include <folly/executors/IOThreadPoolExecutor.h>
 #include <folly/executors/TimekeeperScheduledExecutor.h>
-#include <folly/experimental/coro/WithCancellation.h>
-#include <folly/experimental/symbolizer/Symbolizer.h>
+#include <folly/coro/WithCancellation.h>
+#include <folly/debugging/symbolizer/Symbolizer.h>
 #include <folly/synchronization/Baton.h>
 
 #include "common/utils/CPUExecutorGroup.h"
@@ -43,8 +43,7 @@ class ThreadPoolGroup {
         connThreadPoolReporter_(connThreadPool_),
         stopping_(false) {
     if (config.collect_stats()) {
-      future_ = co_withCancellation(cancel_.getToken(), collectStatsPeriodically())
-                    .scheduleOn(&bgThreadPool_.randomPick())
+      future_ = co_withExecutor(&bgThreadPool_.randomPick(), co_withCancellation(cancel_.getToken(), collectStatsPeriodically()))
                     .start();
     }
   }

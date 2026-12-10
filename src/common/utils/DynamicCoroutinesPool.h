@@ -1,7 +1,7 @@
 #pragma once
 
 #include <folly/executors/CPUThreadPoolExecutor.h>
-#include <folly/experimental/coro/Baton.h>
+#include <folly/coro/Baton.h>
 
 #include "common/monitor/Recorder.h"
 #include "common/utils/BoundedQueue.h"

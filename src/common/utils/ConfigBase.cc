@@ -60,7 +60,7 @@ Result<Void> IConfig::init(int *argc, char ***argv, bool follyInit /* = true */)
     return makeError(StatusCode::kConfigInvalidValue);
   }
   if (follyInit) {
-    folly::init(argc, argv);
+    folly::unsafe_unscoped_init(argc, argv);
   }
   if (FLAGS_dump_default_cfg) {
     if (FLAGS_dump_path.empty()) {

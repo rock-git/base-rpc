@@ -2,10 +2,10 @@
 #include <folly/Random.h>
 #include <folly/executors/CPUThreadPoolExecutor.h>
 #include <folly/executors/IOThreadPoolExecutor.h>
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/Collect.h>
-#include <folly/experimental/coro/GtestHelpers.h>
-#include <folly/experimental/coro/Invoke.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/Collect.h>
+#include <folly/coro/GtestHelpers.h>
+#include <folly/coro/Invoke.h>
 #include <folly/logging/xlog.h>
 #include <gflags/gflags.h>
 #include <gtest/gtest.h>
@@ -352,7 +352,7 @@ TEST_P(TestEcho, MultiThreads) {
     folly::CPUThreadPoolExecutor exec(numThreads);
     std::vector<folly::SemiFuture<bool>> tasks;
     for (size_t coroId = 0; coroId < 16 * numThreads; coroId++) {
-      tasks.emplace_back(testCoro().scheduleOn(folly::Executor::getKeepAliveToken(exec)).start());
+      tasks.emplace_back(co_withExecutor(folly::Executor::getKeepAliveToken(exec), testCoro()).start());
     }
     folly::coro::blockingWait(folly::coro::co_invoke([&]() -> CoTask<void> {
       std::vector<bool> results = co_await folly::coro::collectAllRange(std::move(tasks));

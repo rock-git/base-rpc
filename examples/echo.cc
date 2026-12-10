@@ -29,7 +29,7 @@ class EchoServiceImpl : public serde::ServiceWrapper<EchoServiceImpl, Echo> {
 };
 
 int main(int argc, char *argv[]) {
-  folly::init(&argc, &argv);
+  folly::unsafe_unscoped_init(&argc, &argv);
 
   net::Server::Config serverConfig;
   serverConfig.groups(0).set_network_type(net::Address::TCP);

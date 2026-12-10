@@ -6,11 +6,11 @@
 #include <fmt/format.h>
 #include <folly/ScopeGuard.h>
 #include <folly/executors/CPUThreadPoolExecutor.h>
-#include <folly/experimental/coro/AsyncGenerator.h>
-#include <folly/experimental/coro/BlockingWait.h>
-#include <folly/experimental/coro/Invoke.h>
-#include <folly/experimental/coro/Sleep.h>
-#include <folly/experimental/coro/ViaIfAsync.h>
+#include <folly/coro/AsyncGenerator.h>
+#include <folly/coro/BlockingWait.h>
+#include <folly/coro/Invoke.h>
+#include <folly/coro/Sleep.h>
+#include <folly/coro/ViaIfAsync.h>
 #include <folly/io/coro/ServerSocket.h>
 #include <folly/logging/xlog.h>
 #include <memory>
@@ -101,7 +101,7 @@ Result<Void> Listener::setup() {
                                           config_.listen_queue_depth(),
                                           config_.reuse_port());
     };
-    auto socket = folly::coro::blockingWait(folly::coro::co_awaitTry(createSocket().scheduleOn(evb)));
+    auto socket = folly::coro::blockingWait(folly::coro::co_awaitTry(co_withExecutor(evb, createSocket())));
     if (socket.hasException()) {
       XLOGF(ERR, "create socket failed: {}", socket.exception().what());
       return makeError(RPCCode::kListenFailed);
@@ -138,7 +138,7 @@ Result<Void> Listener::start(ServiceGroup &group) {
   for (auto &socket : serverSockets_) {
     ++running_;
     auto evb = socket.getAsyncServerSocket()->getEventBase();
-    co_withCancellation(cancel_.getToken(), listen(std::move(socket))).scheduleOn(evb).start();
+    co_withExecutor(evb, co_withCancellation(cancel_.getToken(), listen(std::move(socket)))).start();
   }
   serverSockets_.clear();
   return Void{};
@@ -149,7 +149,7 @@ void Listener::stopAndJoin() {
     // folly ServerSocket's destructor must call on evb thread...
     auto evb = socket.getAsyncServerSocket()->getEventBase();
     running_++;
-    release(std::move(socket)).scheduleOn(evb).start();
+    co_withExecutor(evb, release(std::move(socket))).start();
   }
   serverSockets_.clear();
   cancel_.requestCancellation();
@@ -204,7 +204,7 @@ void Listener::acceptRDMA(std::unique_ptr<IBSocket> socket) {
   }
 
   ++running_;
-  co_withCancellation(cancel_.getToken(), checkRDMA(*result)).scheduleOn(&connThreadPool_).start();
+  co_withExecutor(&connThreadPool_, co_withCancellation(cancel_.getToken(), checkRDMA(*result))).start();
 }
 
 CoTask<void> Listener::checkRDMA(std::weak_ptr<Transport> weak) {

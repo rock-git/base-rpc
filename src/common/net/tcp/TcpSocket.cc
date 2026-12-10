@@ -3,7 +3,7 @@
 #include <folly/Likely.h>
 #include <folly/concurrency/ConcurrentHashMap.h>
 #include <folly/executors/IOThreadPoolExecutor.h>
-#include <folly/experimental/coro/CurrentExecutor.h>
+#include <folly/coro/CurrentExecutor.h>
 #include <folly/io/async/AsyncSocket.h>
 #include <folly/io/coro/Transport.h>
 #include <folly/logging/xlog.h>

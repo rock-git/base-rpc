@@ -16,6 +16,10 @@ class SimpleSemaphore {
   void wait();
   bool try_wait();
   bool try_wait_for(std::chrono::milliseconds time);
+  size_t valueGuess() {
+    std::lock_guard lock(mu_);
+    return count_ > 0 ? count_ : 0;
+  }
 
  private:
   bool fastWait();

@@ -14,8 +14,8 @@ so the wire protocol is the same as 3FS and 3FS fixes can be re-applied with `sc
 Requirements: **gcc 13+ or clang** (tested: gcc 13 full build + tests, gcc 14 one TU, clang 21; gcc 15 hits an internal compiler error in `CallContext.h`), CMake >= 3.12,
 Boost (filesystem, system, program_options, plus whatever folly needs), glog, gflags, double-conversion, libevent,
 OpenSSL, and rdma-core headers/library (`libibverbs`, needed even for TCP-only use in this version).
-folly, fmt, scnlib, toml11, zstd and googletest are git submodules (`git submodule update --init`); folly gets
-`patches/folly.patch` applied at configure time.
+folly, fmt, scnlib, toml11, zstd and googletest are git submodules (`git submodule update --init`). folly is stock
+upstream (v2026.12.07.00), no patches.
 
 ```sh
 cmake -S . -B build -G Ninja            # add -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang for clang
@@ -27,7 +27,7 @@ ctest --test-dir build
 Notes:
 - gcc compiles slowly: every TU that includes the net/serde headers takes 30s+ (clang: a few seconds).
 - (clang) pinned fmt (10.0.0-71) breaks with clang >= 19 consteval: add `-DCMAKE_CXX_FLAGS=-DFMT_CONSTEVAL=`.
-- (clang) if clang picks a too new libstdc++ (gcc 15 fails in folly `OrderedMap`), add `--gcc-install-dir=<gcc 13 dir>`.
+- (clang) if clang picks a too new libstdc++ (gcc 15 failed in the old patched folly; not retested), add `--gcc-install-dir=<gcc 13 dir>`.
 - if a system fmt/folly sits in the include path before `third_party/fmt`, point `CMAKE_PREFIX_PATH` at a prefix without them.
 
 ## Use from another project
@@ -38,7 +38,8 @@ target_link_libraries(my_app PRIVATE base-rpc)
 ```
 
 - A parent project may provide its own `folly`, `fmt`, `scn::scn`, `toml11`, `libzstd_static` targets; base-rpc then
-  skips its submodule copy. The folly must contain the 3FS patches.
+  skips its submodule copy. The folly must be about as new as the submodule (no `folly/experimental`, has
+  `co_withExecutor`); 3FS's patched 2023 folly does not work.
 - Build everything with `-msse4.2 -mavx2` on x86_64 (folly F14 containers depend on it; base-rpc sets it only when it
   is the top-level project).
 - See `examples/echo.cc` for a server + client. Service ids and error codes: base-rpc keeps 3FS's
@@ -64,6 +65,10 @@ Copied files are unchanged except the following. The gcc workarounds sit behind 
 | `compat/gtest/gtest_prod.h` | `FRIEND_TEST` without needing gtest installed |
 | `tests/common/serde/TestSerde.cc` | gcc only: parentheses around `a > 0` in a lambda inside a macro (gcc parse bug) |
 | `tests/main/TestMain.cc` | simplified (no 3FS log handlers / monitor) |
+| folly upgrade (no `folly.patch`), many files | `folly/experimental/*` includes moved to their new homes, `.scheduleOn(ex)` -> `co_withExecutor(ex, task)`, `folly::init` -> `folly::unsafe_unscoped_init`, `CPUTask::poison` -> `!task.func_`, `BlockingQueue::add(T&&)`, `SimpleSemaphore::valueGuess()`, `try_take()` -> `try_take_for(0ms)` (`SimpleSemaphore` fast path for 0), `DynamicCoroutinesPool` no longer raises min threads on `threads_num` hot update |
+| `common/utils/LogFormatter.cc` | new: the hf3fs log format (was in `folly.patch`) as default of `stream` log handlers, via `folly::initializeLoggerDB` |
+| `compat/folly/StampedPtr.h` | copied from old folly (removed upstream) |
+| `tests/common/serde/TestSerdeTo.cc` | removed `TestOrderedMap` (folly `OrderedMap` came from `folly.patch`); JSON keys are no longer in field order |
 | `tests/common/net/ib/SetupIB.h`, `TestEcho.cc`, `TestProcessor.cc`, `TestRDMAControl.cc`, `TestService.cc` | RDMA tests skip when there is no RDMA device |
 
 Not carried over: monitor, `common/app`, `common/kv`, `fbs`, `GitVersion` / version-info (`VersionInfo.h` is
@@ -73,7 +78,8 @@ only included, never called).
 
 - `scripts/gen_paths.py <3FS>`: recompute the exported file list (`scripts/paths.txt`).
 - `scripts/export.sh <3FS>`: initial copy (overwrites the modified files above, do not rerun after the first export).
-- `scripts/sync_upstream.sh <3FS> [commit]`: apply upstream changes to the exported files.
+- `scripts/sync_upstream.sh <3FS> [commit]`: apply upstream changes to the exported files. 3FS still targets the old
+  folly, so synced code may need the API renames listed above.
 - `scripts/check_deps.py`: fails if an include points outside this repo.
 
 ## RDMA tests

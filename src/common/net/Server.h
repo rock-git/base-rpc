@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <folly/Random.h>
-#include <folly/experimental/coro/Invoke.h>
+#include <folly/coro/Invoke.h>
 #include <folly/logging/xlog.h>
 #include <memory>
 #include <vector>

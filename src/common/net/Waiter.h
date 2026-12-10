@@ -4,7 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <folly/experimental/coro/Baton.h>
+#include <folly/coro/Baton.h>
 #include <mutex>
 #include <vector>
 

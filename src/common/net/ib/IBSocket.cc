@@ -19,11 +19,11 @@
 #include <folly/Range.h>
 #include <folly/ScopeGuard.h>
 #include <folly/executors/IOExecutor.h>
-#include <folly/experimental/coro/Collect.h>
-#include <folly/experimental/coro/CurrentExecutor.h>
-#include <folly/experimental/coro/Sleep.h>
-#include <folly/experimental/coro/Task.h>
-#include <folly/experimental/coro/ViaIfAsync.h>
+#include <folly/coro/Collect.h>
+#include <folly/coro/CurrentExecutor.h>
+#include <folly/coro/Sleep.h>
+#include <folly/coro/Task.h>
+#include <folly/coro/ViaIfAsync.h>
 #include <folly/fibers/BatchSemaphore.h>
 #include <folly/io/async/EventBase.h>
 #include <folly/io/coro/Transport.h>

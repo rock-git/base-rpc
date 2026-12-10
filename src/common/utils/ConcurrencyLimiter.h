@@ -1,6 +1,6 @@
 #pragma once
 
-#include <folly/experimental/coro/Baton.h>
+#include <folly/coro/Baton.h>
 #include <folly/logging/xlog.h>
 #include <functional>
 #include <queue>

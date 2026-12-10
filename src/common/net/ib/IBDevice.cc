@@ -25,8 +25,7 @@
 #include <folly/ScopeGuard.h>
 #include <folly/String.h>
 #include <folly/Synchronized.h>
-#include <folly/experimental/TimerFD.h>
-#include <folly/functional/Partial.h>
+#include <folly/io/async/TimerFD.h>
 #include <folly/logging/xlog.h>
 #include <folly/small_vector.h>
 #include <folly/system/ThreadName.h>

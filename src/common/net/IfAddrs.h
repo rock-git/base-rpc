@@ -4,7 +4,7 @@
 #include <folly/FBString.h>
 #include <folly/IPAddressV4.h>
 #include <folly/Range.h>
-#include <folly/experimental/Bits.h>
+#include <folly/lang/BitsClass.h>
 #include <folly/logging/xlog.h>
 #include <folly/system/Shell.h>
 #include <ifaddrs.h>

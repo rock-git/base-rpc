@@ -16,7 +16,7 @@ using namespace hf3fs;
 DEFINE_uint32(port, 8000, "TCP port to listen on");
 
 int main(int argc, char *argv[]) {
-  folly::init(&argc, &argv);
+  folly::unsafe_unscoped_init(&argc, &argv);
   // block before any thread starts so that sigwait() below gets the signal.
   sigset_t sigs;
   sigemptyset(&sigs);

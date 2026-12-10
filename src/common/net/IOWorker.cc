@@ -1,7 +1,7 @@
 #include "common/net/IOWorker.h"
 
 #include <folly/Executor.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/Sleep.h>
 #include <memory>
 
 #include "common/net/Transport.h"
@@ -94,7 +94,7 @@ void IOWorker::retryAsync(Address addr, WriteList list) {
   if (flags & kStopFlag) {
     flags_ -= kCountInc;
   } else {
-    waitAndRetry(addr, std::move(list)).scheduleOn(&connExecutor_).start();
+    co_withExecutor(&connExecutor_, waitAndRetry(addr, std::move(list))).start();
   }
 }
 
@@ -106,7 +106,7 @@ TransportPtr IOWorker::getTransport(Address addr) {
     if (flags & kStopFlag) {
       flags_ -= kCountInc;
     } else {
-      startConnect(transport, addr).scheduleOn(&connExecutor_).start();
+      co_withExecutor(&connExecutor_, startConnect(transport, addr)).start();
     }
   }
   return transport;

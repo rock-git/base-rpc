@@ -1,8 +1,8 @@
 #include <atomic>
 #include <cstdint>
-#include <folly/experimental/coro/Collect.h>
-#include <folly/experimental/coro/GtestHelpers.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/Collect.h>
+#include <folly/coro/GtestHelpers.h>
+#include <folly/coro/Sleep.h>
 #include <folly/futures/Future.h>
 #include <gtest/gtest.h>
 

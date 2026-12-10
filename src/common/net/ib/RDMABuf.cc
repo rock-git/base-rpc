@@ -1,8 +1,8 @@
 #include "RDMABuf.h"
 
 #include <cstdint>
-#include <folly/experimental/coro/Mutex.h>
-#include <folly/experimental/coro/Timeout.h>
+#include <folly/coro/Mutex.h>
+#include <folly/coro/Timeout.h>
 #include <folly/logging/xlog.h>
 #include <memory>
 #include <mutex>

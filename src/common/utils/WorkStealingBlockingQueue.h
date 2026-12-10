@@ -124,7 +124,7 @@ class WorkStealingQueueStrategy {
 
     if (!siblings_.empty()) {
       static thread_local size_t next = folly::Random::rand32();
-      return siblings_[next++ % siblings_.size()]->try_take();
+      return siblings_[next++ % siblings_.size()]->try_take_for(std::chrono::milliseconds(0));
     }
 
     return {};
@@ -172,7 +172,7 @@ class RoundRobinQueueStrategy {
     if (LIKELY(called++ % 5 != 4)) {
       for (size_t i = 0; i < queues_.size(); ++i, ++next) {
         auto pos = next % queues_.size();
-        if (auto item = queues_[pos]->try_take(); item) {
+        if (auto item = queues_[pos]->try_take_for(std::chrono::milliseconds(0)); item) {
           return std::move(item);
         }
 
@@ -204,7 +204,7 @@ class BlockingQueueBase : public folly::BlockingQueue<typename Strategy::ItemTyp
       : strategy_(state, selfPos),
         endValue_(std::move(isEnd)) {}
 
-  folly::BlockingQueueAddResult add(T item) override {
+  folly::BlockingQueueAddResult add(T &&item) override {
     if (!endValue_.add(std::move(item))) {
       strategy_.add(std::move(item));
     }

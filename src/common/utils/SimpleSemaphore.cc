@@ -85,6 +85,9 @@ bool SimpleSemaphore::try_wait() {
 }
 
 bool SimpleSemaphore::try_wait_for(std::chrono::milliseconds time) {
+  if (time.count() <= 0) {
+    return try_wait();  // try_take() replacement: no cv wait / futex syscall.
+  }
   Waiter waiter;
   auto lock = std::unique_lock(mu_);
   if (fastWait()) {

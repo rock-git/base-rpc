@@ -5,8 +5,8 @@
 #include <cstring>
 #include <folly/Overload.h>
 #include <folly/container/BitIterator.h>
-#include <folly/experimental/coro/Mutex.h>
-#include <folly/lang/Bits.h>
+#include <folly/coro/Mutex.h>
+#include <folly/lang/BitsClass.h>
 #include <functional>
 #include <infiniband/verbs.h>
 #include <map>

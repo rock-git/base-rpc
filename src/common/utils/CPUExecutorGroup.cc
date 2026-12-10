@@ -12,7 +12,7 @@ namespace {
 
 using Task = folly::CPUThreadPoolExecutor::CPUTask;
 
-auto isEndTask = [](const Task &task) { return task.poison; };
+auto isEndTask = [](const Task &task) { return !task.func_; };
 using EndTaskPredicate = std::decay_t<decltype(isEndTask)>;
 
 template <template <typename, typename> typename QueueTemplate>

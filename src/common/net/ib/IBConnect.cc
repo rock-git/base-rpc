@@ -14,7 +14,7 @@
 #include <folly/ScopeGuard.h>
 #include <folly/Synchronized.h>
 #include <folly/concurrency/ConcurrentHashMap.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/Sleep.h>
 #include <folly/logging/xlog.h>
 #include <infiniband/verbs.h>
 #include <iterator>

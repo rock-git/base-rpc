@@ -273,7 +273,7 @@ sequenceDiagram
       POOL->>T: ③ Transport::create(addr)<br/>TCP→TcpSocket  RDMA→IBSocket
       POOL->>SET: add(transport, idx)
       POOL-->>IOW: (transport, doConnect=true)
-      IOW->>CE: startConnect(transport, addr).scheduleOn(connExecutor)<br/>(flags_ += kCountInc 记录在途任务,stop 时等待清零)
+      IOW->>CE: co_withExecutor(connExecutor, startConnect(transport, addr))<br/>(flags_ += kCountInc 记录在途任务,stop 时等待清零)
       CE->>LIM: RDMA: lock(addr) 限制并发握手数(默认 4)
       CE->>SOCK: Transport::connect(addr, timeout)
       Note over CE,SOCK: TCP: TcpSocket::connect (tcp_connect_timeout=1s)<br/>RDMA: 先构造一个 TCP 的 ClientContext,<br/>通过 IBConnectService RPC 交换 QP/GID 信息,<br/>再 IBSocket::connect (rdma_connect_timeout=5s)
@@ -423,7 +423,7 @@ sequenceDiagram
   alt 配置了 CoroutinesPoolGetter
     P->>PP: coroutinesPoolGetter(packet).enqueue(processSerdeRequest) —— 可按 service/method 分池
   else
-    P->>PP: processSerdeRequest(...).scheduleOn(executor.pickNext()).start()
+    P->>PP: co_withExecutor(executor.pickNext(), processSerdeRequest(...)).start()
   end
 ```
 

@@ -2,7 +2,7 @@
 
 #include <chrono>
 #include <folly/Random.h>
-#include <folly/experimental/coro/Sleep.h>
+#include <folly/coro/Sleep.h>
 
 namespace hf3fs::net {
 
@@ -31,8 +31,7 @@ Result<Void> ServiceGroup::start() {
   auto name = config_.services().empty() ? "default" : *config_.services().begin();
   RETURN_AND_LOG_ON_ERROR(processor_.start(name));
   RETURN_AND_LOG_ON_ERROR(ioWorker_.start("Svr"));
-  future_ = co_withCancellation(cancel_.getToken(), checkConnectionsRegularly())
-                .scheduleOn(&tpg_.bgThreadPool().randomPick())
+  future_ = co_withExecutor(&tpg_.bgThreadPool().randomPick(), co_withCancellation(cancel_.getToken(), checkConnectionsRegularly()))
                 .start();
   return listener_.start(*this);
 }

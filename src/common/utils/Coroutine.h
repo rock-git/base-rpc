@@ -2,8 +2,8 @@
 
 #include <common/utils/Result.h>
 #include <folly/Unit.h>
-#include <folly/experimental/coro/Task.h>
-#include <folly/experimental/coro/WithCancellation.h>
+#include <folly/coro/Task.h>
+#include <folly/coro/WithCancellation.h>
 #include <type_traits>
 
 namespace hf3fs {
