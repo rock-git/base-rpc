@@ -32,6 +32,10 @@ DEFINE_uint32(proc_threads, 2, "processor threads (server: request handling; cli
 DEFINE_string(proc_strategy, "SHARED_QUEUE", "proc pool strategy: SHARED_QUEUE|SHARED_NOTHING|WORK_STEALING|ROUND_ROBIN|GROUP_WAITING_4|GROUP_WAITING_8");
 DEFINE_uint32(io_threads, 2, "io threads");
 DEFINE_uint32(bg_threads, 2, "client: threads that run the benchmark coroutines");
+DEFINE_string(io_strategy, "SHARED_QUEUE", "io pool strategy, same values as --proc_strategy");
+DEFINE_string(bg_strategy, "SHARED_QUEUE", "bg pool strategy (client coroutine threads), same values as --proc_strategy");
+DEFINE_uint32(num_event_loop, 1, "event loop (epoll) threads per io worker, server and client");
+DEFINE_uint32(max_connections, 1, "client: TCP connections per server address (requests are spread randomly over them)");
 DEFINE_uint32(coro_pool_threads, 0, "server: >0 handles requests in a DynamicCoroutinesPool with this many threads");
 DEFINE_string(rdma_poll_mode, "EVENT", "rdma completion polling: EVENT (epoll) | BUSY (spin) | HYBRID (spin, then sleep when idle)");
 DEFINE_uint32(busy_poll_idle_us, 100, "HYBRID: spin this long without work before sleeping in epoll");
@@ -60,7 +64,7 @@ class EchoServiceImpl : public serde::ServiceWrapper<EchoServiceImpl, Echo> {
 };
 
 static std::atomic<bool> gStop{false};
-static CPUExecutorGroup::ExecutorStrategy kProcStrategy;
+static CPUExecutorGroup::ExecutorStrategy kProcStrategy, kIoStrategy, kBgStrategy;
 static net::RDMAPollMode kPollMode;
 
 static void setPolling(net::IOWorker::Config &io, net::Processor::Config &proc) {
@@ -91,9 +95,11 @@ static int runServer(net::Address::Type type, net::Address bind) {
   config.groups(0).io_worker().set_read_write_tcp_in_event_thread(FLAGS_rw_in_event_thread);
   config.groups(0).io_worker().set_read_write_rdma_in_event_thread(FLAGS_rw_in_event_thread);
   setPolling(config.groups(0).io_worker(), config.groups(0).processor());
+  config.groups(0).io_worker().set_num_event_loop(FLAGS_num_event_loop);
   config.thread_pool().set_num_proc_threads(FLAGS_proc_threads);
   config.thread_pool().set_proc_thread_pool_stratetry(kProcStrategy);
   config.thread_pool().set_num_io_threads(FLAGS_io_threads);
+  config.thread_pool().set_io_thread_pool_stratetry(kIoStrategy);
   net::Server server{config};
   server.addSerdeService(std::make_unique<EchoServiceImpl>());
   if (auto r = server.setup(); r.hasError()) {
@@ -144,10 +150,14 @@ static int runClient(net::Address addr) {
   config.io_worker().set_read_write_tcp_in_event_thread(FLAGS_rw_in_event_thread);
   config.io_worker().set_read_write_rdma_in_event_thread(FLAGS_rw_in_event_thread);
   setPolling(config.io_worker(), config.processor());
+  config.io_worker().set_num_event_loop(FLAGS_num_event_loop);
   config.thread_pool().set_num_proc_threads(FLAGS_proc_threads);
   config.thread_pool().set_proc_thread_pool_stratetry(kProcStrategy);
   config.thread_pool().set_num_io_threads(FLAGS_io_threads);
+  config.thread_pool().set_io_thread_pool_stratetry(kIoStrategy);
   config.thread_pool().set_num_bg_threads(FLAGS_bg_threads);
+  config.thread_pool().set_bg_thread_pool_stratetry(kBgStrategy);
+  config.io_worker().transport_pool().set_max_connections(FLAGS_max_connections);
   net::Client client{config};
   if (auto r = client.start(); r.hasError()) {
     std::cerr << "client start failed: " << r.error().describe() << std::endl;
@@ -249,6 +259,14 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   kProcStrategy = *strategy;
+  auto io = magic_enum::enum_cast<CPUExecutorGroup::ExecutorStrategy>(FLAGS_io_strategy);
+  auto bg = magic_enum::enum_cast<CPUExecutorGroup::ExecutorStrategy>(FLAGS_bg_strategy);
+  if (!io || !bg) {
+    std::cerr << "invalid --io_strategy/--bg_strategy" << std::endl;
+    return 1;
+  }
+  kIoStrategy = *io;
+  kBgStrategy = *bg;
   auto pollMode = magic_enum::enum_cast<net::RDMAPollMode>(FLAGS_rdma_poll_mode);
   if (!pollMode) {
     std::cerr << "invalid --rdma_poll_mode: " << FLAGS_rdma_poll_mode << std::endl;
